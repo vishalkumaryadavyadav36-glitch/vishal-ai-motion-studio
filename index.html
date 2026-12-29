@@ -1,16 +1,53 @@
-# Vishal AI Motion Studio
 
-An AI-powered creative studio.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vishal AI Motion Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d19;color:white;font-family:Arial,sans-serif;padding:20px}
+header{text-align:center;padding:30px 10px}
+h1{color:#9b8cff}
+.panel{max-width:650px;margin:auto;padding:22px;background:#171f35;border-radius:15px}
+textarea,select{width:100%;padding:13px;margin:12px 0;background:#0b1222;color:white;border:1px solid #596080;border-radius:8px}
+button{padding:13px 20px;background:#7865ed;color:white;border:0;border-radius:8px;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>Vishal AI Motion Studio</h1>
+<p>Your AI-powered creative video workspace</p>
+</header>
+<div class="panel">
+<h2>Create Your Video</h2>
+<label>Describe your video:</label>
+<textarea id="prompt" rows="5" placeholder="Describe your video idea..."></textarea>
+<label>Video Style:</label>
+<select id="style">
+<option>Realistic Cinematic</option>
+<option>2D Animation</option>
+<option>3D Animation</option>
+<option>Documentary</option>
+</select>
+<label>Video Format:</label>
+<select id="format">
+<option>16:9 YouTube</option>
+<option>9:16 Shorts</option>
+<option>1:1 Square</option>
+</select>
+<button onclick="prepareProject()">Prepare Project</button>
+<p id="result"></p>
+</div>
+<script>
+function prepareProject(){
+const prompt=document.getElementById("prompt").value.trim();
+document.getElementById("result").innerText=prompt
+?"Project brief prepared! AI generation is not connected yet."
+:"Please describe your video first.";
+}
+</script>
+</body>
+</html>
 
-## Project Goals
-- AI Video Generation
-- AI Image Generation
-- Video Editing
-- 3D Animation Integration
-- Mobile Friendly Interface
-
-## Owner
-Vishal Kumar
-
-## Status
-Development Started
