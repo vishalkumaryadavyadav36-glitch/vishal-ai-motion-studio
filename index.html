@@ -141,35 +141,55 @@ document.getElementById("imageFile").addEventListener("change",function(){
  }
 });
 
-function prepareProject(){
- const prompt=mode==="text"
- ?document.getElementById("prompt").value.trim()
- :document.getElementById("imagePrompt").value.trim();
+async function prepareProject(){
+ const result = document.getElementById("result");
 
- const file=document.getElementById("imageFile").files[0];
+ const prompt = mode === "text"
+ ? document.getElementById("prompt").value.trim()
+ : document.getElementById("imagePrompt").value.trim();
 
- if(mode==="text"&&!prompt){
- document.getElementById("result").innerText="Please describe your video first.";
- return;
+ const file = document.getElementById("imageFile").files[0];
+
+ if(!prompt){
+  result.innerText = "Please enter a video description.";
+  return;
  }
 
- if(mode==="image"&&!file){
- document.getElementById("result").innerText="Please upload an image first.";
- return;
+ if(mode === "image" && !file){
+  result.innerText = "Please upload an image first.";
+  return;
  }
 
- if(mode==="image"&&!prompt){
- document.getElementById("result").innerText="Please describe the animation.";
- return;
- }
+ result.innerText = "Connecting to backend...";
 
- document.getElementById("result").innerText=
- "Project prepared! Mode: "+mode+
- " | Style: "+document.getElementById("style").value+
- " | Format: "+document.getElementById("format").value+
- " | Duration: "+document.getElementById("duration").value+
- " seconds. AI generation is not connected yet.";
+ try {
+  const response = await fetch(
+   "https://vishal-ai-motion-studio.onrender.com/api/video/prepare",
+   {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+     mode: mode,
+     prompt: prompt,
+     style: document.getElementById("style").value,
+     format: document.getElementById("format").value,
+     duration: document.getElementById("duration").value
+    })
+   }
+  );
+
+  const data = await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "Backend request failed");
+  }
+
+  result.innerText =
+   data.message +
+   " | Mode: " + data.mode +
+   " | Status: " + data.generationStatus;
+
+ } catch(error) {
+  result.innerText = "Error: " + error.message;
+ }
 }
-</script>
-</body>
-</html>
