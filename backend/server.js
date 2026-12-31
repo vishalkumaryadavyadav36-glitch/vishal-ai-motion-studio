@@ -1,6 +1,8 @@
+
 const express = require("express");
 const cors = require("cors");
 const multer = require("multer");
+const { randomUUID } = require("crypto");
 
 const app = express();
 
@@ -14,14 +16,17 @@ const upload = multer({
   }
 });
 
+const projects = [];
+
 app.get("/", (req, res) => {
   res.json({
     studio: "Vishal AI Motion Studio",
     status: "Backend is running",
-    version: "1.1.0"
+    version: "1.2.0"
   });
 });
 
+// Create a video project
 app.post(
   "/api/video/prepare",
   upload.single("image"),
@@ -52,18 +57,55 @@ app.post(
       });
     }
 
-    res.json({
-      message: "Video project prepared",
+    const project = {
+      id: randomUUID(),
       mode,
+      prompt,
       style,
       format,
       duration,
       imageReceived: !!req.file,
       imageSize: req.file ? req.file.size : 0,
-      generationStatus: "AI engine not connected yet"
+      status: "prepared",
+      generationStatus: "AI engine not connected yet",
+      createdAt: new Date().toISOString()
+    };
+
+    projects.unshift(project);
+
+    if (projects.length > 50) {
+      projects.pop();
+    }
+
+    res.json({
+      message: "Video project prepared",
+      ...project
     });
   }
 );
+
+// Get project history
+app.get("/api/video/projects", (req, res) => {
+  res.json({
+    total: projects.length,
+    projects
+  });
+});
+
+// Get one project by ID
+app.get("/api/video/projects/:id", (req, res) => {
+  const project = projects.find(
+    item => item.id === req.params.id
+  );
+
+  if (!project) {
+    return res.status(404).json({
+      error: "Project not found"
+    });
+  }
+
+  res.json(project);
+});
 
 const PORT = process.env.PORT || 3000;
 
