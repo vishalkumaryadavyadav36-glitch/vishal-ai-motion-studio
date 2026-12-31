@@ -233,14 +233,28 @@ document.getElementById("imageFile")
 .addEventListener("change", function(){
 
  const file = this.files[0];
+ const preview = document.getElementById("preview");
 
  if(file){
 
- const preview = document.getElementById("preview");
+ if(!file.type.startsWith("image/")){
+   this.value = "";
+   preview.style.display = "none";
+   document.getElementById("result").innerText =
+     "Please select a valid image.";
+   return;
+ }
+
+ if(file.size > 10 * 1024 * 1024){
+   this.value = "";
+   preview.style.display = "none";
+   document.getElementById("result").innerText =
+     "Image must be smaller than 10 MB.";
+   return;
+ }
 
  preview.src = URL.createObjectURL(file);
  preview.style.display = "block";
-
  }
 
 });
@@ -257,68 +271,74 @@ async function prepareProject(){
  const file = document.getElementById("imageFile").files[0];
 
  if(!prompt){
- result.innerText = "Please enter a video description.";
- return;
+   result.innerText = "Please enter a video description.";
+   return;
  }
 
  if(mode === "image" && !file){
- result.innerText = "Please upload an image first.";
- return;
+   result.innerText = "Please upload an image first.";
+   return;
+ }
+
+ if(mode === "image" && file.size > 10 * 1024 * 1024){
+   result.innerText = "Image must be smaller than 10 MB.";
+   return;
  }
 
  button.disabled = true;
- button.innerText = "Connecting...";
+ button.innerText = "Uploading...";
 
- result.innerText = "Connecting to Vishal AI Backend...";
+ result.innerText = "Sending project to backend...";
 
  try{
 
- const response = await fetch(
- BACKEND_URL + "/api/video/prepare",
- {
- method: "POST",
+   const formData = new FormData();
 
- headers:{
- "Content-Type":"application/json"
- },
+   formData.append("mode", mode);
+   formData.append("prompt", prompt);
+   formData.append("style",
+     document.getElementById("style").value);
+   formData.append("format",
+     document.getElementById("format").value);
+   formData.append("duration",
+     document.getElementById("duration").value);
 
- body: JSON.stringify({
+   if(mode === "image"){
+     formData.append("image", file);
+   }
 
- mode: mode,
- prompt: prompt,
+   const response = await fetch(
+     BACKEND_URL + "/api/video/prepare",
+     {
+       method: "POST",
+       body: formData
+     }
+   );
 
- style: document.getElementById("style").value,
+   const data = await response.json();
 
- format: document.getElementById("format").value,
+   if(!response.ok){
+     throw new Error(data.error || "Upload failed");
+   }
 
- duration: document.getElementById("duration").value
-
- })
- });
-
- const data = await response.json();
-
- if(!response.ok){
- throw new Error(data.error || "Backend request failed");
- }
-
- result.innerText =
- "SUCCESS: " + data.message +
- "\nMode: " + data.mode +
- "\nStyle: " + data.style +
- "\nFormat: " + data.format +
- "\nDuration: " + data.duration + " seconds" +
- "\nAI Engine: " + data.generationStatus;
+   result.innerText =
+     "SUCCESS: " + data.message +
+     "\nMode: " + data.mode +
+     "\nStyle: " + data.style +
+     "\nFormat: " + data.format +
+     "\nDuration: " + data.duration + " seconds" +
+     "\nImage received: " + data.imageReceived +
+     "\nImage size: " + data.imageSize + " bytes" +
+     "\nAI Engine: " + data.generationStatus;
 
  }catch(error){
 
- result.innerText =
- "CONNECTION ERROR: " + error.message;
+   result.innerText = "ERROR: " + error.message;
 
  }finally{
 
- button.disabled = false;
- button.innerText = "Prepare Video Project";
+   button.disabled = false;
+   button.innerText = "Prepare Video Project";
 
  }
 
