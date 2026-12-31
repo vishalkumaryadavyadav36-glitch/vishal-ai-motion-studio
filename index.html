@@ -107,6 +107,47 @@ button:disabled{
  line-height:1.5;
  margin-top:18px;
 }
+
+.history-panel{
+ max-width:650px;
+ margin:20px auto;
+ background:#151e35;
+ padding:20px;
+ border:1px solid #303b5c;
+ border-radius:16px;
+}
+
+.history-item{
+ background:#090f20;
+ border:1px solid #536080;
+ border-radius:10px;
+ padding:14px;
+ margin-top:12px;
+ overflow-wrap:anywhere;
+}
+
+.history-item p{
+ color:#c5bcff;
+ font-size:14px;
+ line-height:1.5;
+ margin:7px 0;
+}
+
+.history-status{
+ color:#aab3ce;
+ font-size:12px;
+}
+
+#historyMessage{
+ color:#c5bcff;
+ font-size:14px;
+}
+
+.refresh-btn{
+ width:100%;
+ margin:10px 0;
+}
+
 </style>
 </head>
 
@@ -198,6 +239,21 @@ Prepare Video Project
 Backend connection is enabled.
 Actual AI video generation requires a connected AI generation service.
 </p>
+
+</div>
+
+<div class="history-panel">
+
+<h2>Project History</h2>
+
+<button type="button" class="refresh-btn"
+onclick="loadHistory()">
+Refresh History
+</button>
+
+<p id="historyMessage">Loading projects...</p>
+
+<div id="historyList"></div>
 
 </div>
 
@@ -331,6 +387,8 @@ async function prepareProject(){
      "\nImage size: " + data.imageSize + " bytes" +
      "\nAI Engine: " + data.generationStatus;
 
+   await loadHistory();
+
  }catch(error){
 
    result.innerText = "ERROR: " + error.message;
@@ -343,6 +401,93 @@ async function prepareProject(){
  }
 
 }
+
+async function loadHistory(){
+
+ const message = document.getElementById("historyMessage");
+ const list = document.getElementById("historyList");
+
+ message.innerText = "Loading projects...";
+ list.replaceChildren();
+
+ try{
+
+   const response = await fetch(
+     BACKEND_URL + "/api/video/projects"
+   );
+
+   if(!response.ok){
+     throw new Error("Unable to load project history");
+   }
+
+   const data = await response.json();
+
+   message.innerText =
+     "Total Projects: " + data.total;
+
+   if(!data.projects || data.projects.length === 0){
+     message.innerText = "No projects found yet.";
+     return;
+   }
+
+   data.projects.forEach((project, index) => {
+
+     const card = document.createElement("div");
+     card.className = "history-item";
+
+     const title = document.createElement("h3");
+     title.textContent = "Project " + (index + 1);
+
+     const prompt = document.createElement("p");
+     prompt.textContent = "Prompt: " + project.prompt;
+
+     const modeText = document.createElement("p");
+     modeText.textContent = "Mode: " + project.mode;
+
+     const style = document.createElement("p");
+     style.textContent = "Style: " + project.style;
+
+     const format = document.createElement("p");
+     format.textContent = "Format: " + project.format;
+
+     const duration = document.createElement("p");
+     duration.textContent = "Duration: " + project.duration + " seconds";
+
+     const status = document.createElement("p");
+     status.className = "history-status";
+     status.textContent =
+       "Status: " + project.status;
+
+     const engine = document.createElement("p");
+     engine.className = "history-status";
+     engine.textContent =
+       "AI Engine: " + project.generationStatus;
+
+     card.append(
+       title,
+       prompt,
+       modeText,
+       style,
+       format,
+       duration,
+       status,
+       engine
+     );
+
+     list.appendChild(card);
+
+   });
+
+ }catch(error){
+
+   message.innerText =
+     "History Error: " + error.message;
+
+ }
+
+}
+
+loadHistory();
 
 </script>
 
