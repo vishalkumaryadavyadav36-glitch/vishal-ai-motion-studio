@@ -1,55 +1,115 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vishal AI Motion Studio</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;padding:20px;
- background:#080d1b;color:#fff;
+ margin:0;
+ padding:20px;
+ background:#080d1b;
+ color:#fff;
  font-family:Arial,sans-serif;
 }
+
 header{text-align:center;padding:25px 5px}
 h1{color:#9b8cff;font-size:27px}
 .subtitle{color:#aab3ce}
+
 .panel{
- max-width:650px;margin:auto;
- background:#151e35;padding:20px;
- border:1px solid #303b5c;border-radius:16px;
+ max-width:650px;
+ margin:auto;
+ background:#151e35;
+ padding:20px;
+ border:1px solid #303b5c;
+ border-radius:16px;
 }
+
 h2{font-size:21px}
-label{display:block;margin-top:18px;margin-bottom:8px}
+
+label{
+ display:block;
+ margin-top:18px;
+ margin-bottom:8px;
+}
+
 textarea,select,input{
- width:100%;padding:13px;
- background:#090f20;color:white;
- border:1px solid #536080;border-radius:9px;
+ width:100%;
+ padding:13px;
+ background:#090f20;
+ color:white;
+ border:1px solid #536080;
+ border-radius:9px;
  font-size:15px;
 }
+
 textarea{resize:vertical}
-.tabs{display:flex;gap:10px;margin:15px 0}
+
+.tabs{
+ display:flex;
+ gap:10px;
+ margin:15px 0;
+}
+
 .tabs button{flex:1}
+
 button{
- background:#7968ed;color:white;
- border:0;border-radius:9px;
- padding:13px;font-weight:bold;
+ background:#7968ed;
+ color:white;
+ border:0;
+ border-radius:9px;
+ padding:13px;
+ font-weight:bold;
  cursor:pointer;
 }
+
 button.active{background:#5141bd}
+
+button:disabled{
+ opacity:0.6;
+ cursor:wait;
+}
+
 .upload{
  border:2px dashed #647096;
- border-radius:10px;padding:20px;
- text-align:center;margin-top:10px;
+ border-radius:10px;
+ padding:20px;
+ text-align:center;
+ margin-top:10px;
 }
-#preview{max-width:100%;max-height:220px;margin-top:12px}
-.primary{width:100%;margin-top:22px;font-size:16px}
-#result{color:#c5bcff;line-height:1.5}
-.note{color:#aab3ce;font-size:12px;line-height:1.5;margin-top:18px}
+
+#preview{
+ max-width:100%;
+ max-height:220px;
+ margin-top:12px;
+}
+
+.primary{
+ width:100%;
+ margin-top:22px;
+ font-size:16px;
+}
+
+#result{
+ color:#c5bcff;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+}
+
+.note{
+ color:#aab3ce;
+ font-size:12px;
+ line-height:1.5;
+ margin-top:18px;
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -58,30 +118,47 @@ button.active{background:#5141bd}
 </header>
 
 <div class="panel">
+
 <h2>Create Your Video</h2>
 
 <label>Choose Creation Mode</label>
+
 <div class="tabs">
-<button id="textBtn" class="active" onclick="setMode('text')">Text to Video</button>
-<button id="imageBtn" onclick="setMode('image')">Image to Video</button>
+<button type="button" id="textBtn"
+class="active" onclick="setMode('text')">
+Text to Video
+</button>
+
+<button type="button" id="imageBtn"
+onclick="setMode('image')">
+Image to Video
+</button>
 </div>
 
 <div id="promptArea">
 <label>Describe Your Video</label>
-<textarea id="prompt" rows="5" placeholder="Describe your video scene..."></textarea>
+<textarea id="prompt" rows="5"
+placeholder="Describe your video scene..."></textarea>
 </div>
 
 <div id="imageArea" style="display:none">
+
 <label>Upload Your Image</label>
+
 <div class="upload">
 <input type="file" id="imageFile" accept="image/*">
 <img id="preview" style="display:none">
 </div>
+
 <label>Describe the Animation</label>
-<textarea id="imagePrompt" rows="3" placeholder="How should your image move?"></textarea>
+
+<textarea id="imagePrompt" rows="3"
+placeholder="How should your image move?"></textarea>
+
 </div>
 
 <label>Video Style</label>
+
 <select id="style">
 <option>Realistic Cinematic</option>
 <option>2D Animation</option>
@@ -92,6 +169,7 @@ button.active{background:#5141bd}
 </select>
 
 <label>Video Format</label>
+
 <select id="format">
 <option>16:9 - YouTube</option>
 <option>9:16 - YouTube Shorts / Reels</option>
@@ -99,6 +177,7 @@ button.active{background:#5141bd}
 </select>
 
 <label>Video Duration</label>
+
 <select id="duration">
 <option value="5">5 Seconds</option>
 <option value="10">10 Seconds</option>
@@ -108,41 +187,68 @@ button.active{background:#5141bd}
 <option value="60">60 Seconds</option>
 </select>
 
-<button class="primary" onclick="document.getElementById('result').innerText='Button is working';">Prepare Video Project</button>
+<button type="button" class="primary"
+id="prepareBtn" onclick="prepareProject()">
+Prepare Video Project
+</button>
 
 <p id="result"></p>
 
 <p class="note">
-Note: This is the project dashboard. Actual AI video generation
-requires a connected AI service and backend.
+Backend connection is enabled.
+Actual AI video generation requires a connected AI generation service.
 </p>
+
 </div>
 
 <script>
-let mode="text";
+
+const BACKEND_URL =
+"https://vishal-ai-motion-studio.onrender.com";
+
+let mode = "text";
 
 function setMode(value){
- mode=value;
- document.getElementById("promptArea").style.display=
- value==="text"?"block":"none";
- document.getElementById("imageArea").style.display=
- value==="image"?"block":"none";
- document.getElementById("textBtn").classList.toggle("active",value==="text");
- document.getElementById("imageBtn").classList.toggle("active",value==="image");
- document.getElementById("result").innerText="";
+
+ mode = value;
+
+ document.getElementById("promptArea").style.display =
+ value === "text" ? "block" : "none";
+
+ document.getElementById("imageArea").style.display =
+ value === "image" ? "block" : "none";
+
+ document.getElementById("textBtn").classList.toggle(
+ "active", value === "text"
+ );
+
+ document.getElementById("imageBtn").classList.toggle(
+ "active", value === "image"
+ );
+
+ document.getElementById("result").innerText = "";
 }
 
-document.getElementById("imageFile").addEventListener("change",function(){
- const file=this.files[0];
+document.getElementById("imageFile")
+.addEventListener("change", function(){
+
+ const file = this.files[0];
+
  if(file){
- const preview=document.getElementById("preview");
- preview.src=URL.createObjectURL(file);
- preview.style.display="block";
+
+ const preview = document.getElementById("preview");
+
+ preview.src = URL.createObjectURL(file);
+ preview.style.display = "block";
+
  }
+
 });
 
 async function prepareProject(){
+
  const result = document.getElementById("result");
+ const button = document.getElementById("prepareBtn");
 
  const prompt = mode === "text"
  ? document.getElementById("prompt").value.trim()
@@ -151,45 +257,74 @@ async function prepareProject(){
  const file = document.getElementById("imageFile").files[0];
 
  if(!prompt){
-  result.innerText = "Please enter a video description.";
-  return;
+ result.innerText = "Please enter a video description.";
+ return;
  }
 
  if(mode === "image" && !file){
-  result.innerText = "Please upload an image first.";
-  return;
+ result.innerText = "Please upload an image first.";
+ return;
  }
 
- result.innerText = "Connecting to backend...";
+ button.disabled = true;
+ button.innerText = "Connecting...";
 
- try {
-  const response = await fetch(
-   "https://vishal-ai-motion-studio.onrender.com/api/video/prepare",
-   {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({
-     mode: mode,
-     prompt: prompt,
-     style: document.getElementById("style").value,
-     format: document.getElementById("format").value,
-     duration: document.getElementById("duration").value
-    })
-   }
-  );
+ result.innerText = "Connecting to Vishal AI Backend...";
 
-  const data = await response.json();
+ try{
 
-  if(!response.ok){
-   throw new Error(data.error || "Backend request failed");
-  }
+ const response = await fetch(
+ BACKEND_URL + "/api/video/prepare",
+ {
+ method: "POST",
 
-  result.innerText =
-   data.message +
-   " | Mode: " + data.mode +
-   " | Status: " + data.generationStatus;
+ headers:{
+ "Content-Type":"application/json"
+ },
 
- } catch(error) {
-  result.innerText = "Error: " + error.message;
+ body: JSON.stringify({
+
+ mode: mode,
+ prompt: prompt,
+
+ style: document.getElementById("style").value,
+
+ format: document.getElementById("format").value,
+
+ duration: document.getElementById("duration").value
+
+ })
+ });
+
+ const data = await response.json();
+
+ if(!response.ok){
+ throw new Error(data.error || "Backend request failed");
  }
+
+ result.innerText =
+ "SUCCESS: " + data.message +
+ "\nMode: " + data.mode +
+ "\nStyle: " + data.style +
+ "\nFormat: " + data.format +
+ "\nDuration: " + data.duration + " seconds" +
+ "\nAI Engine: " + data.generationStatus;
+
+ }catch(error){
+
+ result.innerText =
+ "CONNECTION ERROR: " + error.message;
+
+ }finally{
+
+ button.disabled = false;
+ button.innerText = "Prepare Video Project";
+
+ }
+
 }
+
+</script>
+
+</body>
+</html>
